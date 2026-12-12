@@ -91,7 +91,7 @@ export default function Chiikawa() {
   </div>
   <button className="sound-control" onClick={toggleSound} aria-label={sound ? "Turn sound off" : "Turn sound on"}>
    <svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round"><path d="M4 9h4l5-4v14l-5-4H4z" />{sound ? <path d="M17 8c2 2 2 6 0 8" /> : <path d="m17 10 4 4m0-4-4 4" />}</svg>
-   <span>sound {sound ? "off" : "on"}</span>
+   <span>sound {sound ? "on" : "off"}</span>
   </button>
   {failed && <p className="media-error" role="status">The video couldn’t load. <button onClick={() => window.location.reload()}>Try again?</button></p>}
  </main>;

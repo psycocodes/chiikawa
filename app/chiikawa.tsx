@@ -3,12 +3,10 @@ import { useEffect, useRef, useState } from "react";
 
 export default function Chiikawa() {
  const video = useRef<HTMLVideoElement>(null);
- const heading = useRef<HTMLHeadingElement>(null);
- const canvas = useRef<HTMLCanvasElement>(null);
+ const noiseRef = useRef<SVGFETurbulenceElement>(null);
  const [sound, setSound] = useState(false);
  const [playing, setPlaying] = useState(false);
  const [failed, setFailed] = useState(false);
- const [painted, setPainted] = useState(false);
 
  useEffect(() => {
   const media = video.current!;
@@ -28,45 +26,13 @@ export default function Chiikawa() {
  }, []);
 
  useEffect(() => {
-  const el = heading.current!, target = canvas.current!;
+  const noise = noiseRef.current!;
   const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  let disposed = false, tick = 0;
-  let observer: ResizeObserver | undefined;
-  let timer: ReturnType<typeof setInterval> | undefined;
-  async function setup() {
-   const family = getComputedStyle(el).fontFamily;
-   await document.fonts.load(`700 48px ${family}`);
-   if (disposed) return;
-   const draw = () => {
-    const size = parseFloat(getComputedStyle(el).fontSize), w = el.clientWidth, scale = 1.5;
-    const h = Math.ceil(size * 2.55);
-    target.width = Math.round(w * scale); target.height = Math.round(h * scale);
-    const ctx = target.getContext("2d", { willReadFrequently: true });
-    if (!ctx) return;
-    ctx.font = `700 ${size * scale}px ${family}`;
-    ctx.textAlign = "center"; ctx.textBaseline = "middle";
-    ["enough job hunting,", "have some chiikawa"].forEach((line, i) => {
-     ctx.fillStyle = i ? "#ba6878" : "#68483d";
-     ctx.fillText(line, target.width / 2, size * scale * (.68 + 1.2 * i), target.width - 2);
-    });
-    if (!reduced.matches) {
-     const data = ctx.getImageData(0, 0, target.width, target.height).data;
-     const pixels: number[] = [];
-     for (let j = 0; j < data.length; j += 4) if (data[j + 3] > 180) pixels.push(j / 4);
-     let seed = 481 + tick * 37;
-     for (let n = 0; n < 3 && pixels.length; n++) {
-      seed = (seed * 1664525 + 1013904223) >>> 0;
-      const px = pixels[Math.floor(seed / 4294967296 * pixels.length)];
-      ctx.clearRect(px % target.width, Math.floor(px / target.width), n === 0 ? 2 : 1, 1);
-     }
-    }
-    setPainted(true);
-   };
-   observer = new ResizeObserver(draw); observer.observe(el); draw();
-   timer = setInterval(() => { if (!document.hidden && !reduced.matches) { tick++; draw(); } }, 900);
-  }
-  void setup();
-  return () => { disposed = true; observer?.disconnect(); clearInterval(timer); };
+  if (reduced.matches) return;
+  let seed = 1;
+  // Hand-drawn "boil": re-roll the outline wobble ~8 times a second.
+  const timer = setInterval(() => { if (!document.hidden) noise.setAttribute("seed", String((seed = seed % 20 + 1))); }, 125);
+  return () => clearInterval(timer);
  }, []);
 
  async function toggleSound() {
@@ -81,10 +47,13 @@ export default function Chiikawa() {
   else { try { await media.play(); } catch { setPlaying(false); } }
  }
  return <main className="scene">
-  <h1 ref={heading} className="headline">
-   <span className={painted ? "sr-only" : "heading-fallback"}>enough job hunting,<span>have some chiikawa</span></span>
-   <canvas ref={canvas} aria-hidden="true" className={painted ? "heading-canvas" : "heading-canvas hidden"} />
-  </h1>
+  <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
+   <filter id="boil" x="-5%" y="-10%" width="110%" height="120%">
+    <feTurbulence ref={noiseRef} type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1" result="n" />
+    <feDisplacementMap in="SourceGraphic" in2="n" scale="4" />
+   </filter>
+  </svg>
+  <h1 className="headline">enough job hunting,<span>have some chiikawa</span></h1>
   <div className="character">
    <video ref={video} src="/media/chiikawa.mp4" poster="/media/poster.webp" loop playsInline preload="auto" aria-label="Chiikawa dancing in a Santa hat" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onVolumeChange={() => setSound(!!video.current && !video.current.muted && !video.current.paused)} onError={() => setFailed(true)} />
    <button className="playback" onClick={togglePlayback} aria-label={playing ? "Pause video" : "Play video"}>{playing ? "pause" : "play"}</button>

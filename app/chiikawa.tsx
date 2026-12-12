@@ -31,7 +31,7 @@ export default function Chiikawa() {
   const noise = noiseRef.current!, warp = warpRef.current!, heading = headingRef.current!;
   // Keep the ragged-edge size proportional to the text (tuned at 96px).
   const fit = () => {
-   const k = parseFloat(getComputedStyle(heading).fontSize) / 96;
+   const k = heading.clientHeight / 230; // tuned on a ~230px-tall headline
    noise.setAttribute("baseFrequency", String(0.18 / k));
    warp.setAttribute("scale", String(3.5 * k));
   };
@@ -63,7 +63,7 @@ export default function Chiikawa() {
     <feComponentTransfer in="d"><feFuncA type="discrete" tableValues="0 0 1 1 1" /></feComponentTransfer>
    </filter>
   </svg>
-  <h1 ref={headingRef} className="headline">enough job hunting,<span>have some chiikawa</span></h1>
+  <h1 ref={headingRef} className="headline"><img src="/headline.svg" alt="enough job hunting, have some chiikawa :3" width={3114} height={682} /></h1>
   <div className="character">
    <video ref={video} src="/media/chiikawa.mp4" poster="/media/poster.webp" loop playsInline preload="auto" aria-label="Chiikawa dancing in a Santa hat" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onVolumeChange={() => setSound(!!video.current && !video.current.muted && !video.current.paused)} onError={() => setFailed(true)} />
    <button className="playback" onClick={togglePlayback} aria-label={playing ? "Pause video" : "Play video"}>{playing ? "pause" : "play"}</button>

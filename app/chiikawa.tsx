@@ -32,8 +32,8 @@ export default function Chiikawa() {
   // Keep the ragged-edge size proportional to the text (tuned at 96px).
   const fit = () => {
    const k = parseFloat(getComputedStyle(heading).fontSize) / 96;
-   noise.setAttribute("baseFrequency", String(0.22 / k));
-   warp.setAttribute("scale", String(7 * k));
+   noise.setAttribute("baseFrequency", String(0.18 / k));
+   warp.setAttribute("scale", String(3.5 * k));
   };
   fit();
   const observer = new ResizeObserver(fit); observer.observe(heading);
@@ -58,8 +58,8 @@ export default function Chiikawa() {
  return <main className="scene">
   <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
    <filter id="boil" x="-5%" y="-10%" width="110%" height="120%">
-    <feTurbulence ref={noiseRef} type="fractalNoise" baseFrequency="0.22" numOctaves="2" seed="1" result="n" />
-    <feDisplacementMap ref={warpRef} in="SourceGraphic" in2="n" scale="7" result="d" />
+    <feTurbulence ref={noiseRef} type="fractalNoise" baseFrequency="0.18" numOctaves="2" seed="1" result="n" />
+    <feDisplacementMap ref={warpRef} in="SourceGraphic" in2="n" scale="3.5" result="d" />
     <feComponentTransfer in="d"><feFuncA type="discrete" tableValues="0 0 1 1 1" /></feComponentTransfer>
    </filter>
   </svg>

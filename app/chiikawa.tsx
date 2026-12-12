@@ -4,6 +4,8 @@ import { useEffect, useRef, useState } from "react";
 export default function Chiikawa() {
  const video = useRef<HTMLVideoElement>(null);
  const noiseRef = useRef<SVGFETurbulenceElement>(null);
+ const warpRef = useRef<SVGFEDisplacementMapElement>(null);
+ const headingRef = useRef<HTMLHeadingElement>(null);
  const [sound, setSound] = useState(false);
  const [playing, setPlaying] = useState(false);
  const [failed, setFailed] = useState(false);
@@ -26,13 +28,20 @@ export default function Chiikawa() {
  }, []);
 
  useEffect(() => {
-  const noise = noiseRef.current!;
-  const reduced = matchMedia("(prefers-reduced-motion: reduce)");
-  if (reduced.matches) return;
+  const noise = noiseRef.current!, warp = warpRef.current!, heading = headingRef.current!;
+  // Keep the ragged-edge size proportional to the text (tuned at 96px).
+  const fit = () => {
+   const k = parseFloat(getComputedStyle(heading).fontSize) / 96;
+   noise.setAttribute("baseFrequency", String(0.22 / k));
+   warp.setAttribute("scale", String(7 * k));
+  };
+  fit();
+  const observer = new ResizeObserver(fit); observer.observe(heading);
+  if (matchMedia("(prefers-reduced-motion: reduce)").matches) return () => observer.disconnect();
   let seed = 1;
-  // Hand-drawn "boil": re-roll the outline wobble ~8 times a second.
-  const timer = setInterval(() => { if (!document.hidden) noise.setAttribute("seed", String((seed = seed % 20 + 1))); }, 125);
-  return () => clearInterval(timer);
+  // Hand-drawn "boil": redraw the ragged outline ~8 times a second, letters stay put.
+  const timer = setInterval(() => { if (!document.hidden) noise.setAttribute("seed", String((seed = seed % 30 + 1))); }, 120);
+  return () => { clearInterval(timer); observer.disconnect(); };
  }, []);
 
  async function toggleSound() {
@@ -49,11 +58,12 @@ export default function Chiikawa() {
  return <main className="scene">
   <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
    <filter id="boil" x="-5%" y="-10%" width="110%" height="120%">
-    <feTurbulence ref={noiseRef} type="fractalNoise" baseFrequency="0.035" numOctaves="2" seed="1" result="n" />
-    <feDisplacementMap in="SourceGraphic" in2="n" scale="4" />
+    <feTurbulence ref={noiseRef} type="fractalNoise" baseFrequency="0.22" numOctaves="2" seed="1" result="n" />
+    <feDisplacementMap ref={warpRef} in="SourceGraphic" in2="n" scale="7" result="d" />
+    <feComponentTransfer in="d"><feFuncA type="discrete" tableValues="0 0 1 1 1" /></feComponentTransfer>
    </filter>
   </svg>
-  <h1 className="headline">enough job hunting,<span>have some chiikawa</span></h1>
+  <h1 ref={headingRef} className="headline">enough job hunting,<span>have some chiikawa</span></h1>
   <div className="character">
    <video ref={video} src="/media/chiikawa.mp4" poster="/media/poster.webp" loop playsInline preload="auto" aria-label="Chiikawa dancing in a Santa hat" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onVolumeChange={() => setSound(!!video.current && !video.current.muted && !video.current.paused)} onError={() => setFailed(true)} />
    <button className="playback" onClick={togglePlayback} aria-label={playing ? "Pause video" : "Play video"}>{playing ? "pause" : "play"}</button>

@@ -32,8 +32,8 @@ export default function Chiikawa() {
   // Keep the ragged-edge size proportional to the text (tuned at 96px).
   const fit = () => {
    const k = heading.clientHeight / 230; // tuned on a ~230px-tall headline
-   noise.setAttribute("baseFrequency", String(0.18 / k));
-   warp.setAttribute("scale", String(3.5 * k));
+   noise.setAttribute("baseFrequency", String(0.26 / k));
+   warp.setAttribute("scale", String(6.5 * k));
   };
   fit();
   const observer = new ResizeObserver(fit); observer.observe(heading);
@@ -58,12 +58,12 @@ export default function Chiikawa() {
  return <main className="scene">
   <svg width="0" height="0" aria-hidden="true" style={{ position: "absolute" }}>
    <filter id="boil" x="-5%" y="-10%" width="110%" height="120%">
-    <feTurbulence ref={noiseRef} type="fractalNoise" baseFrequency="0.18" numOctaves="2" seed="1" result="n" />
-    <feDisplacementMap ref={warpRef} in="SourceGraphic" in2="n" scale="3.5" result="d" />
+    <feTurbulence ref={noiseRef} type="fractalNoise" baseFrequency="0.26" numOctaves="2" seed="1" result="n" />
+    <feDisplacementMap ref={warpRef} in="SourceGraphic" in2="n" scale="6.5" result="d" />
     <feComponentTransfer in="d"><feFuncA type="discrete" tableValues="0 0 1 1 1" /></feComponentTransfer>
    </filter>
   </svg>
-  <h1 ref={headingRef} className="headline"><img src="/headline.svg" alt="enough job hunting, have some chiikawa :3" width={3114} height={682} /></h1>
+  <h1 ref={headingRef} className="headline"><img src="/headline.svg" alt="enough job hunting, have some chiikawa :3" width={3130} height={700} /></h1>
   <div className="character">
    <video ref={video} src="/media/chiikawa.mp4" poster="/media/poster.webp" loop playsInline preload="auto" aria-label="Chiikawa dancing in a Santa hat" onPlay={() => setPlaying(true)} onPause={() => setPlaying(false)} onVolumeChange={() => setSound(!!video.current && !video.current.muted && !video.current.paused)} onError={() => setFailed(true)} />
    <button className="playback" onClick={togglePlayback} aria-label={playing ? "Pause video" : "Play video"}>{playing ? "pause" : "play"}</button>
